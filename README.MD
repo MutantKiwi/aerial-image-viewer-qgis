@@ -1,0 +1,209 @@
+# Aerial Imagery Explorer — QGIS Plugin
+
+> **[https://github.com/MutantKiwi/aerial-image-viewer](https://github.com/MutantKiwi/aerial-image-viewer)**
+
+A QGIS plugin for exploring **621,728 New Zealand aerial and near-infrared imagery sheets** spanning 1940 to 2025. Click anywhere on the map to find all imagery covering that location, then load any sheet as a Cloud-Optimised GeoTIFF directly into QGIS — no downloads, no preprocessing.
+
+Companion to the browser-based viewer at **[imagery.mutant.kiwi](https://imagery.mutant.kiwi/)**.
+
+---
+
+## Quick Start
+
+1. **Install** — Plugins → Manage and Install Plugins → Install from ZIP → select `imagery_explorer.zip`
+2. **Activate** — click the **Aerial Imagery Explorer** toolbar button (or press `Ctrl+Shift+I`)
+3. **Click the map** — results panel shows all imagery sheets at that location, grouped by region
+4. **Right-click any result** → **Load on Map** to stream the COG into QGIS
+
+---
+
+## Features
+
+### Map Interaction
+- **Point query** — click anywhere on the map to find intersecting imagery sheets
+- **Tile footprint** — single-click a result to highlight the sheet boundary on the canvas
+- **NZTM coordinates** — displays live click position as `NZTM  E xxxxxxx  N xxxxxxx`
+- **Crosshair cursor** — activates when the imagery tool is selected
+
+### Results Panel
+- **621,728 sheets** — full national coverage from 1940 to 2025
+- **Grouped by region** — results organised as `REGION AERIAL IMAGERY` sections, satellite imagery last
+- **Sorted newest first** — most recent surveys appear at the top of each group
+- **NIR highlight** — near-infrared items shown in pink to distinguish from standard aerial
+- **Tooltips** — hover over any result to see full title, year, asset ID and URL
+
+### COG Loading
+- **Right-click menu** per result:
+  - **Load on Map** — streams the COG via GDAL `/vsicurl/` HTTP Range requests
+  - **Download COG…** — opens the source URL in your system browser/download manager
+  - **Copy COG URL** — copies the S3 URL to clipboard
+- **Progress bar** — shows COG open stages: Connecting → Reading header → Adding to map
+- **Auto-zoom** — optionally zooms to loaded layer extent after opening
+- **Layer naming** — legend shows `Series Title [ASSET_ID]` for easy tile identification
+
+### Layer Organisation
+- **Group by Series** *(default on)* — loaded tiles are placed into a named layer group matching their imagery series. Multiple tiles from the same survey are collected into the same group automatically, newest tile on top
+- **Root mode** — disable grouping to add layers directly to the QGIS layer tree root
+
+### Near-Infrared Imagery
+- **Auto-detected** — any series with "near-infrared" in the title is handled automatically
+- **CIR false-colour** — rendered as Colour Infrared composite:
+  - Red channel ← Band 4 (NIR) — healthy vegetation appears bright red
+  - Green channel ← Band 1 (Red)
+  - Blue channel ← Band 2 (Green)
+- **5-band support** — full R, G, B, NIR, Alpha decode via GDAL
+
+### Compression Support
+
+All NZ imagery compression is handled by GDAL — no additional libraries required:
+
+| Format | Used by |
+|---|---|
+| WEBP | Standard aerial surveys |
+| ZSTD + PREDICTOR=2 | Near-infrared surveys |
+| LERC | Some older survey tiles |
+
+---
+
+## Architecture
+
+```
+Plugin (9 Python files, ~1200 lines)
+│
+├── imagery_explorer.py   # Plugin lifecycle, toolbar, Ctrl+Shift+I shortcut
+├── map_tool.py           # QgsMapTool — crosshair, click → NZTM reproject → signal
+├── imagery_panel.py      # QDockWidget — results list, right-click menu, progress
+├── fgb_query.py          # GDAL /vsicurl/ FlatGeobuf spatial query (background thread)
+├── query_thread.py       # QThread wrapper — keeps UI responsive during HTTP fetch
+├── cog_loader.py         # QgsRasterLayer from /vsicurl/, renderer, layer tree group
+├── settings.py           # QgsSettings-backed preferences
+└── settings_dialog.py    # Settings dialog (Query / Display / Layers)
+```
+
+### Query Flow
+
+```
+Map click (canvas CRS)
+  → reproject to NZTM2000 (EPSG:2193)
+  → QThread: GDAL opens all_imagery.fgb via /vsicurl/ HTTP Range
+  → Hilbert R-tree bbox filter → point-in-polygon containment test
+  → results grouped by region, sorted newest-first
+  → displayed in QDockWidget results panel
+```
+
+### COG Loading
+
+```
+Right-click → Load on Map
+  → GDAL opens COG via /vsicurl/ (reads IFD header — no full file download)
+  → band count checked → RGB / CIR NIR / grayscale renderer applied
+  → contrast stretch: cumulative cut 2%–98% per band
+  → layer added to named series group in QGIS layer tree
+  → optional: zoom to extent
+```
+
+### Data Sources
+
+```
+imagery.mutant.kiwi (CloudFront)
+  └── all_imagery.fgb   ← 621,728 features, Hilbert R-tree index, EPSG:2193
+        └── HTTP Range  ← fetches only tiles intersecting the click bounding box
+
+nz-imagery.s3-ap-southeast-2.amazonaws.com
+  └── region/series/rgb/2193/SHEET.tiff  ← COG, read tile-by-tile on demand
+```
+
+---
+
+## Installation
+
+### From ZIP (recommended)
+
+1. Download `imagery_explorer.zip` from [Releases](https://github.com/MutantKiwi/aerial-image-viewer/releases)
+2. In QGIS: **Plugins → Manage and Install Plugins → Install from ZIP**
+3. Select the zip and click **Install Plugin**
+4. Enable the plugin in the **Installed** tab if not already ticked
+
+### Manual
+
+Extract the `imagery_explorer/` folder to your QGIS plugins directory:
+
+| OS | Path |
+|---|---|
+| Windows | `%APPDATA%\QGIS\QGIS3\profiles\default\python\plugins\` |
+| macOS | `~/Library/Application Support/QGIS/QGIS3/profiles/default/python/plugins\` |
+| Linux | `~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/` |
+
+Restart QGIS and enable the plugin from the Plugins menu.
+
+---
+
+## Requirements
+
+| Requirement | Version |
+|---|---|
+| QGIS | 3.34+ (QGIS 4.x supported) |
+| GDAL | 3.1+ (bundled with standard QGIS) |
+| Python | 3.9+ |
+| Internet | Access to `imagery.mutant.kiwi` and `nz-imagery.s3-ap-southeast-2.amazonaws.com` |
+
+No additional Python packages required.
+
+---
+
+## Settings
+
+**Web → Aerial Imagery Explorer → Settings…**
+
+| Setting | Default | Description |
+|---|---|---|
+| Max results per click | 50 | Cap on imagery sheets returned per query |
+| Zoom to extent on load | On | Zoom canvas to COG extent after loading |
+| Show tile footprint | On | Highlight sheet boundary on single-click |
+| Group by series | On | Place loaded tiles into named layer tree groups |
+
+---
+
+## Troubleshooting
+
+**No results after clicking**
+Open **View → Panels → Log Messages → Aerial Imagery Explorer** tab. You should see `Opening FGB:` then `Query complete: N bbox hits, M matched`. If the FGB fails to open, check your internet connection.
+
+**COG fails to load**
+Check **Log Messages → General** for GDAL network errors. The full COG URL is visible in the result item tooltip for manual testing.
+
+**Slow first query**
+The first click fetches the FGB spatial index header (~300 KB over HTTP). GDAL caches this for subsequent clicks. Increase `CPL_VSIL_CURL_CACHE_SIZE` in your environment for a larger cache (default 64 MB).
+
+**Wrong coordinates / no results in correct area**
+Ensure your QGIS canvas CRS is set. The plugin reprojects click coordinates from the canvas CRS to NZTM2000 (EPSG:2193) — if the canvas CRS is undefined or unusual this may fail silently.
+
+---
+
+## Data
+
+| Dataset | Coverage | Resolution |
+|---|---|---|
+| Historical aerial photography | Nationwide, 1940s–1990s | 0.4m–1m |
+| Modern rural aerial surveys | Nationwide, 2000s–2025 | 0.075m–0.5m |
+| Near-infrared aerial surveys | Selected regions | 0.3m–0.5m |
+| NZ satellite imagery | Nationwide, 2020–2025 | 10m |
+
+Source: [Land Information New Zealand (LINZ)](https://www.linz.govt.nz/) via the [nz-imagery AWS open data registry](https://registry.opendata.aws/nz-imagery/)
+Licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+---
+
+## Related
+
+- **Web viewer:** [imagery.mutant.kiwi](https://imagery.mutant.kiwi/) — browser-based version (MapLibre GL + GeoTIFF.js, no install required)
+- **Source data:** [LINZ nz-imagery on AWS](https://registry.opendata.aws/nz-imagery/)
+- **LINZ Basemaps:** [basemaps.linz.govt.nz](https://basemaps.linz.govt.nz/)
+
+---
+
+## Licence
+
+MIT — see [LICENSE](LICENSE)
+
+Data: © Toitū Te Whenua Land Information New Zealand — CC BY 4.0
