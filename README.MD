@@ -132,6 +132,28 @@ Licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/li
 
 ---
 
+## Changelog
+
+1.0.7
+
+Fixed: COG loading failed
+Double-click a result to load it directly on the map
+Removed deprecated layer attribution call (QGIS 3.40+ warning)
+
+1.0.6 — Help update, Sentry bug reporting, Report a Bug menu item, lint pass
+
+1.0.5 — Zoom to NZ on basemap add, attribution fix, View in Web Explorer
+
+1.0.4 — Flake8 and link updates
+
+1.0.3 — Added Help
+
+1.0.2 — Performance improvements, LINZ Basemaps
+
+1.0.1 — Removed cumulativeCut statistics fetch, zero-cost data-type range stretch
+
+1.0.0 — Initial release
+
 ## Licence
 
 MIT — see [LICENSE](LICENSE)
