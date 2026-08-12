@@ -1,5 +1,10 @@
 # mutant.kiwi Imagery Explorer — QGIS Plugin
 
+![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Licence](https://img.shields.io/badge/licence-GPLv3-orange)
+
+
 > **[https://github.com/MutantKiwi/aerial-image-viewer-qgis](https://github.com/MutantKiwi/aerial-image-viewer-qgis)**
 
 A QGIS plugin for exploring **621,728 New Zealand aerial and near-infrared imagery sheets** spanning 1940 to 2025. Click anywhere on the map to find all imagery covering that location, then load any sheet as a Cloud-Optimised GeoTIFF directly into QGIS — no downloads, no preprocessing.
