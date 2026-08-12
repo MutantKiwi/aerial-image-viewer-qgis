@@ -1,7 +1,7 @@
 # mutant.kiwi Imagery Explorer — QGIS Plugin
 
 ![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.7-blue)
 ![Licence](https://img.shields.io/badge/licence-GPLv3-orange)
 
 
