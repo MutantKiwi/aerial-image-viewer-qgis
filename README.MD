@@ -2,7 +2,7 @@
 
 ![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
 ![Version](https://img.shields.io/badge/version-1.0.7-blue)
-![Licence](https://img.shields.io/badge/licence-GPLv3-orange)
+![Licence](https://img.shields.io/badge/licence-MIT-orange)
 
 
 > **[https://github.com/MutantKiwi/aerial-image-viewer-qgis](https://github.com/MutantKiwi/aerial-image-viewer-qgis)**
