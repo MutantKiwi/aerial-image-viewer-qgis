@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Topographic & Aerial Imagery Explorer — FlatGeobuf spatial query.
+mutant.kiwi Topographic and Aerial Imagery Explorer — FlatGeobuf spatial query.
 
 Queries all_imagery.fgb via GDAL /vsicurl/ HTTP Range requests.
 The FGB uses a Hilbert R-tree spatial index so only tiles intersecting
@@ -46,7 +46,7 @@ DEFAULT_DATASET = 'imagery'
 MASTER_FGB_URL = DATASETS[DEFAULT_DATASET]['url']
 VSICURL_URL    = '/vsicurl/' + MASTER_FGB_URL
 CLICK_PAD_M    = 100   # Bounding box padding in NZTM metres
-_LOG_TAG       = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
+_LOG_TAG       = 'mutant.kiwi Topographic and Aerial Imagery Explorer'
 
 
 def dataset_url(dataset: str) -> str:

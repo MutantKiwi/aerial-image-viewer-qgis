@@ -1,7 +1,7 @@
-# mutant.kiwi Topographic & Aerial Imagery Explorer — QGIS Plugin
+# mutant.kiwi Topographic and Aerial Imagery Explorer — QGIS Plugin
 
 ![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
-![Version](https://img.shields.io/badge/version-1.2.0-blue)
+![Version](https://img.shields.io/badge/version-1.3.0-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-orange)
 
 
@@ -16,7 +16,7 @@ Companion to the browser-based viewer at **[imagery.mutant.kiwi](https://imagery
 ## Quick Start
 
 1. **Install** — Plugins → Manage and Install Plugins → Install from ZIP → select `imagery_explorer.zip`
-2. **Activate** — the **mutant.kiwi Topographic & Aerial Imagery Explorer** menu (after Help) or the toolbar button, or press `Ctrl+Shift+I`
+2. **Activate** — the **mutant.kiwi Topographic and Aerial Imagery Explorer** menu (after Help) or the toolbar button, or press `Ctrl+Shift+I`
 3. **Pick a dataset** — Topographic Maps or Aerial Imagery
 4. **Click the map** — the results panel shows every sheet at that location, grouped by series or region
 5. **Double-click any result** to stream the COG directly into QGIS
@@ -40,15 +40,19 @@ With **Topographic Maps** selected, results are grouped by map series and ordere
 
 ### Basemaps
 
-**Add Basemap** on the plugin menu adds a LINZ Basemaps layer to the current project:
+**Add Basemap** on the plugin menu adds a web service to the current project — the same list the web viewer offers.
 
-| Entry | LINZ Basemaps layer |
-| --- | --- |
-| LINZ Topographic | `topo-raster` |
-| LINZ Aerial Imagery | `aerial` |
-| LINZ Hillshade | `hillshade-igor` |
+| Section | Entry | Service |
+| --- | --- | --- |
+| Current | NZ Topo Gridless | LINZ Basemaps WMTS `topo-raster` |
+| Current | NZ Topo Lite | LINZ vector tiles `topographic-v2` with the LINZ topolite style |
+| Current | NZ Aerial Imagery | LINZ Basemaps WMTS `aerial` |
+| Current | LINZ Hillshade | LINZ Basemaps WMTS `hillshade-igor` |
+| Historic | NZMS 260 (1999) · NZMS 260 / NZMS 1 (1989) · NZMS 1 (1979, 1969, 1959) | XYZ tiles from [mapspast.org.nz](https://mapspast.org.nz) |
 
-They are added as WMTS in **NZTM2000Quad**, so a basemap shares the map sheets' projection and QGIS does no reprojection to draw it. All three go into a `LINZ Basemaps` group pinned to the bottom of the layer tree, so sheets loaded afterwards still draw on top.
+The LINZ raster layers are requested in **NZTM2000Quad**, so they share the map sheets' projection and QGIS does no reprojection to draw them — the web viewer cannot use that tile matrix at all, since MapLibre reads Web Mercator only.
+
+All of them go into a `Basemaps` group pinned to the bottom of the layer tree, so sheets loaded afterwards still draw on top. Adding one twice re-shows the existing layer rather than stacking a duplicate.
 
 The API key defaults to the public key imagery.mutant.kiwi uses; set your own under **Settings → Basemaps** if you have one from [basemaps.linz.govt.nz](https://basemaps.linz.govt.nz).
 

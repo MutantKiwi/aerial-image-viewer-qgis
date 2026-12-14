@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Topographic & Aerial Imagery Explorer — Main plugin class.
+mutant.kiwi Topographic and Aerial Imagery Explorer — Main plugin class.
 Handles plugin lifecycle: load, unload, toolbar, dock widget, settings.
 """
 
@@ -13,10 +13,19 @@ from qgis.core import QgsApplication
 from .imagery_panel import ImageryPanel
 from .map_tool import ImageryClickTool
 from .settings_dialog import SettingsDialog
-from .basemaps import BASEMAPS, add_basemap
+from .basemaps import sections as basemap_sections, add_basemap
 from .settings import Settings
 
-PLUGIN_NAME = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
+PLUGIN_NAME = 'mutant.kiwi Topographic and Aerial Imagery Explorer'
+
+
+def _basemap_tip(kind: str, label: str) -> str:
+    if kind == 'wmts':
+        return (f'Add {label} as a WMTS layer in NZTM2000Quad, the same '
+                f'projection as the map sheets')
+    if kind == 'vector':
+        return f'Add {label} as a vector tile layer with the LINZ style'
+    return f'Add {label} from mapspast.org.nz as an XYZ tile layer'
 # The leading ampersand is the menu mnemonic QGIS expects, and the string
 # must match exactly between adding and removing or the submenu is orphaned
 # on unload. One constant so the two cannot drift apart.
@@ -24,7 +33,7 @@ MENU_NAME = '&' + PLUGIN_NAME
 
 
 class ImageryExplorer:
-    """QGIS Plugin — mutant.kiwi Topographic & Aerial Imagery Explorer."""
+    """QGIS Plugin — mutant.kiwi Topographic and Aerial Imagery Explorer."""
 
     def __init__(self, iface):
         self.iface      = iface
@@ -83,17 +92,24 @@ class ImageryExplorer:
         self._menu.addSeparator()
         basemap_icon = QgsApplication.getThemeIcon('mActionAddWmsLayer.svg')
         sub = self._menu.addMenu(basemap_icon, 'Add Basemap')
-        for label, layer_name, fmt in BASEMAPS:
-            act = QAction(label, self.iface.mainWindow())
-            act.setToolTip(f'Add {label} to the project as a WMTS layer '
-                           f'(NZTM2000Quad)')
-            # Bind the loop variables now; a bare lambda would capture the
-            # last iteration for every entry.
-            act.triggered.connect(
-                lambda _checked=False, l=label, n=layer_name, f=fmt:
-                self._add_basemap(l, n, f))
-            sub.addAction(act)
-            self._actions.append(act)
+        first_section = True
+        for section, entries in basemap_sections():
+            if not first_section:
+                sub.addSeparator()
+            first_section = False
+            header = QAction(section, self.iface.mainWindow())
+            header.setEnabled(False)          # a label, not a command
+            sub.addAction(header)
+            for sect, label, kind, name, fmt in entries:
+                act = QAction('    ' + label, self.iface.mainWindow())
+                act.setToolTip(_basemap_tip(kind, label))
+                # Bind the loop variables now; a bare lambda would capture
+                # the last iteration for every entry.
+                act.triggered.connect(
+                    lambda _checked=False, l=label, k=kind, n=name, f=fmt:
+                    self._add_basemap(l, k, n, f))
+                sub.addAction(act)
+                self._actions.append(act)
 
         # ── Settings action ───────────────────────────────────────────────────
         self._menu.addSeparator()
@@ -144,8 +160,8 @@ class ImageryExplorer:
         dlg = SettingsDialog(self.iface.mainWindow())
         dlg.exec()
 
-    def _add_basemap(self, label: str, layer_name: str, fmt: str) -> None:
-        add_basemap(label, layer_name, Settings().linz_api_key, fmt,
+    def _add_basemap(self, label: str, kind: str, name: str, fmt) -> None:
+        add_basemap(label, kind, name, fmt, Settings().linz_api_key,
                     iface=self.iface)
 
     # ── Helpers ───────────────────────────────────────────────────────────────

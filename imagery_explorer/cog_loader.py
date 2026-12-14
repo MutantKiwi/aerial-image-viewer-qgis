@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Topographic & Aerial Imagery Explorer — COG loader.
+mutant.kiwi Topographic and Aerial Imagery Explorer — COG loader.
 
 Loads a COG via GDAL /vsicurl/ as a QgsRasterLayer.
 When group_by_series is enabled, layers are grouped in the layer panel
@@ -44,7 +44,7 @@ _GDAL_ENV = {
     'GDAL_INGESTED_BYTES_AT_OPEN':      '32768',      # Only read 32KB of header on open
 }
 
-_LOG_TAG = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
+_LOG_TAG = 'mutant.kiwi Topographic and Aerial Imagery Explorer'
 
 
 def load_cog(props: dict, iface=None) -> Optional[QgsRasterLayer]:
@@ -199,4 +199,4 @@ def _make_ce(provider, band: int) -> QgsContrastEnhancement:
 def _warn(msg: str, iface=None) -> None:
     QgsMessageLog.logMessage(msg, _LOG_TAG, Qgis.MessageLevel.Warning)
     if iface:
-        iface.messageBar().pushWarning('mutant.kiwi Topographic & Aerial Imagery Explorer', msg)
+        iface.messageBar().pushWarning('mutant.kiwi Topographic and Aerial Imagery Explorer', msg)

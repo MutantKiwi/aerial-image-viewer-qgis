@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Topographic & Aerial Imagery Explorer — Background worker thread for FGB queries.
+mutant.kiwi Topographic and Aerial Imagery Explorer — Background worker thread for FGB queries.
 
 Runs the FlatGeobuf HTTP query in a QThread so the QGIS UI stays responsive
 while the ~85MB FGB index is being queried over HTTP.

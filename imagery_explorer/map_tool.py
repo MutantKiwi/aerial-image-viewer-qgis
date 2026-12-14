@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Topographic & Aerial Imagery Explorer — Map click tool.
+mutant.kiwi Topographic and Aerial Imagery Explorer — Map click tool.
 Captures map canvas clicks and emits the point in NZTM2000 (EPSG:2193).
 """
 
