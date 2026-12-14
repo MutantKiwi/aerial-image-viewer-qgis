@@ -3,7 +3,7 @@ name=mutant.kiwi Topographic & Aerial Imagery Explorer
 qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 description=Explore 627,577 New Zealand historical map sheets and aerial imagery. Click the map to query intersecting sheets and load COGs directly.
-version=1.1.0
+version=1.1.1
 author=mutant.kiwi
 email=hello@mutant.kiwi
 about=A point-and-click explorer for New Zealand map sheets and aerial imagery served from imagery.mutant.kiwi. Choose a dataset, click anywhere on the map to find every sheet covering that location, then right-click any result to stream the Cloud-Optimised GeoTIFF directly into QGIS. Topographic Maps covers 5,849 historic NZMS topographic and cadastral sheets across 58 series, hosted on Source.coop; sheets are held in the grid they were drawn on (NZ Map Grid or the North and South Island yard grids) and QGIS reprojects them on the fly. Aerial Imagery covers RGB, near-infrared (auto CIR false-colour) and satellite imagery from the LINZ / nz-imagery S3 archive.
@@ -16,6 +16,7 @@ experimental=False
 deprecated=False
 hasProcessingProvider=False
 tags=new zealand,aerial,imagery,topographic,historical maps,nzms,cog,linz,nztm,stac,remote sensing,nir,infrared
-changelog=1.1.0 - Added the Topographic Maps dataset: 5,849 historic NZMS map sheets across 58 series. New dataset selector in the panel, remembered between sessions. Results group by map series and sort numerically by series and sheet. Loaded sheets group under their series in the layer panel.
+changelog=1.1.1 - Fixed: the plugin registered under the Web menu, so no menu entry appeared though the toolbar button worked. It is now under Plugins. Renamed to mutant.kiwi Topographic & Aerial Imagery Explorer throughout.
+    1.1.0 - Added the Topographic Maps dataset: 5,849 historic NZMS map sheets across 58 series. New dataset selector in the panel, remembered between sessions. Results group by map series and sort numerically by series and sheet. Loaded sheets group under their series in the layer panel.
     1.0.1 - Performance improvements: removed cumulativeCut statistics fetch on load, zero-cost data-type range stretch for faster COG rendering
     1.0.0 - Initial release

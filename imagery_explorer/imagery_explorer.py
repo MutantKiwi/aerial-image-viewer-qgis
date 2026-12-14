@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Aerial Imagery Explorer — Main plugin class.
+mutant.kiwi Topographic & Aerial Imagery Explorer — Main plugin class.
 Handles plugin lifecycle: load, unload, toolbar, dock widget, settings.
 """
 
@@ -14,9 +14,15 @@ from .imagery_panel import ImageryPanel
 from .map_tool import ImageryClickTool
 from .settings_dialog import SettingsDialog
 
+PLUGIN_NAME = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
+# The leading ampersand is the menu mnemonic QGIS expects, and the string
+# must match exactly between adding and removing or the submenu is orphaned
+# on unload. One constant so the two cannot drift apart.
+MENU_NAME = '&' + PLUGIN_NAME
+
 
 class ImageryExplorer:
-    """QGIS Plugin — mutant.kiwi Aerial Imagery Explorer."""
+    """QGIS Plugin — mutant.kiwi Topographic & Aerial Imagery Explorer."""
 
     def __init__(self, iface):
         self.iface      = iface
@@ -48,12 +54,13 @@ class ImageryExplorer:
         self.click_tool.clicked.connect(self.panel.on_map_click)
 
         # ── Toggle panel + tool action ────────────────────────────────────────
-        act_toggle = QAction(icon, 'mutant.kiwi Aerial Imagery Explorer', self.iface.mainWindow())
+        act_toggle = QAction(icon, PLUGIN_NAME, self.iface.mainWindow())
         act_toggle.setCheckable(True)
         act_toggle.setShortcut('Ctrl+Shift+I')
         act_toggle.setToolTip(
-            'mutant.kiwi Aerial Imagery Explorer (Ctrl+Shift+I)\n'
-            'Click the map to find NZ aerial imagery at any location.'
+            PLUGIN_NAME + ' (Ctrl+Shift+I)\n'
+            'Click the map to find NZ map sheets and aerial imagery '
+            'at any location.'
         )
         act_toggle.toggled.connect(self._on_toggle)
         self.click_tool.setAction(act_toggle)
@@ -62,7 +69,7 @@ class ImageryExplorer:
         # ── Settings action ───────────────────────────────────────────────────
         settings_icon = QgsApplication.getThemeIcon('mActionOptions.svg')
         act_settings = QAction(settings_icon, 'Settings…', self.iface.mainWindow())
-        act_settings.setToolTip('Configure mutant.kiwi Aerial Imagery Explorer')
+        act_settings.setToolTip('Configure ' + PLUGIN_NAME)
         act_settings.triggered.connect(self._open_settings)
         self._add_action(act_settings, toolbar=False, menu=True)
 
@@ -73,7 +80,7 @@ class ImageryExplorer:
         """Remove all UI elements."""
         for action in self._actions:
             self.iface.removeToolBarIcon(action)
-            self.iface.removePluginWebMenu('&mutant.kiwi Aerial Imagery Explorer', action)
+            self.iface.removePluginMenu(MENU_NAME, action)
 
         if self.panel:
             self.iface.removeDockWidget(self.panel)
@@ -106,5 +113,9 @@ class ImageryExplorer:
         if toolbar:
             self.iface.addToolBarIcon(action)
         if menu:
-            self.iface.addPluginToWebMenu('&mutant.kiwi Aerial Imagery Explorer', action)
+            # Plugins ▸, not Web ▸. The Web menu is for web-service plugins,
+            # is not where anyone looks for a raster tool, and QGIS only
+            # builds it when something registers there — which is why no menu
+            # entry showed up at all while the toolbar button worked.
+            self.iface.addPluginToMenu(MENU_NAME, action)
         self._actions.append(action)

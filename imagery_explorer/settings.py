@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Aerial Imagery Explorer — Plugin settings.
+mutant.kiwi Topographic & Aerial Imagery Explorer — Plugin settings.
 Persists user preferences via QgsSettings (namespaced under 'imagery_explorer/').
 """
 

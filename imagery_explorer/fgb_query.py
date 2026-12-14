@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Aerial Imagery Explorer — FlatGeobuf spatial query.
+mutant.kiwi Topographic & Aerial Imagery Explorer — FlatGeobuf spatial query.
 
 Queries all_imagery.fgb via GDAL /vsicurl/ HTTP Range requests.
 The FGB uses a Hilbert R-tree spatial index so only tiles intersecting
@@ -46,7 +46,7 @@ DEFAULT_DATASET = 'imagery'
 MASTER_FGB_URL = DATASETS[DEFAULT_DATASET]['url']
 VSICURL_URL    = '/vsicurl/' + MASTER_FGB_URL
 CLICK_PAD_M    = 100   # Bounding box padding in NZTM metres
-_LOG_TAG       = 'mutant.kiwi Aerial Imagery Explorer'
+_LOG_TAG       = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
 
 
 def dataset_url(dataset: str) -> str:
@@ -203,7 +203,7 @@ def _configure_gdal_http() -> None:
     """Set GDAL HTTP env vars for caching and retry. Uses setdefault so
     existing user-set env vars are not overridden."""
     defaults = {
-        'GDAL_HTTP_USERAGENT':          'QGIS Aerial Imagery Explorer/1.0',
+        'GDAL_HTTP_USERAGENT':          'QGIS Topographic and Aerial Imagery Explorer/1.1',
         'CPL_VSIL_CURL_CACHE_SIZE':     '67108864',  # 64 MB vsicurl cache
         'GDAL_HTTP_MAX_RETRY':          '3',
         'GDAL_HTTP_RETRY_DELAY':        '1',

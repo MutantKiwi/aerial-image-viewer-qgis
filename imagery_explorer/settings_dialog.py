@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Aerial Imagery Explorer — Settings dialog.
+mutant.kiwi Topographic & Aerial Imagery Explorer — Settings dialog.
 """
 
 from qgis.PyQt.QtWidgets import (
@@ -15,7 +15,7 @@ class SettingsDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle('mutant.kiwi Aerial Imagery Explorer — Settings')
+        self.setWindowTitle('mutant.kiwi Topographic & Aerial Imagery Explorer — Settings')
         self.setMinimumWidth(360)
         self._settings = Settings()
         self._build_ui()

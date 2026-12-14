@@ -1,7 +1,7 @@
 # mutant.kiwi Topographic & Aerial Imagery Explorer — QGIS Plugin
 
 ![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
-![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![Version](https://img.shields.io/badge/version-1.1.1-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-orange)
 
 

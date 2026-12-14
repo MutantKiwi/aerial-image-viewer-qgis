@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Aerial Imagery Explorer — Dock panel widget.
+mutant.kiwi Topographic & Aerial Imagery Explorer — Dock panel widget.
 
 Results grouped by region, sorted newest first.
 Single-click: show tile footprint rubber band.
@@ -39,16 +39,16 @@ from .fgb_query import DATASETS, DEFAULT_DATASET, natural_key
 from .settings import Settings
 
 
-_LOG_TAG = 'mutant.kiwi Aerial Imagery Explorer'
+_LOG_TAG = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
 
 
 class ImageryPanel(QDockWidget):
-    """Dockable results panel for the mutant.kiwi Aerial Imagery Explorer."""
+    """Dockable results panel for the mutant.kiwi Topographic & Aerial Imagery Explorer."""
 
     NZTM = QgsCoordinateReferenceSystem('EPSG:2193')
 
     def __init__(self, iface):
-        super().__init__('mutant.kiwi Aerial Imagery Explorer')
+        super().__init__('mutant.kiwi Topographic & Aerial Imagery Explorer')
         self.iface   = iface
         self.canvas  = iface.mapCanvas()
         self._thread: Optional[QueryThread] = None

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mutant.kiwi Aerial Imagery Explorer — QGIS Plugin
+mutant.kiwi Topographic & Aerial Imagery Explorer — QGIS Plugin
 Initialisation entry point required by QGIS plugin loader.
 """
 
