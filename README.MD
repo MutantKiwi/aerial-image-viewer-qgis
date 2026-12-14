@@ -1,7 +1,7 @@
 # mutant.kiwi Topographic and Aerial Imagery Explorer — QGIS Plugin
 
 ![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
-![Version](https://img.shields.io/badge/version-1.3.0-blue)
+![Version](https://img.shields.io/badge/version-1.4.0-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-orange)
 
 
@@ -55,6 +55,16 @@ The LINZ raster layers are requested in **NZTM2000Quad**, so they share the map 
 All of them go into a `Basemaps` group pinned to the bottom of the layer tree, so sheets loaded afterwards still draw on top. Adding one twice re-shows the existing layer rather than stacking a duplicate.
 
 The API key defaults to the public key imagery.mutant.kiwi uses; set your own under **Settings → Basemaps** if you have one from [basemaps.linz.govt.nz](https://basemaps.linz.govt.nz).
+
+### Clipping margins
+
+A scanned sheet is the whole sheet — legend, title block, adjoining-sheet diagram — so butting two together leaves the margins between the two map faces.
+
+Right-click a map sheet in the results and choose **Load on Map (margins clipped)**. The sheet is cropped to its printed neatline and the layer is marked with a ✂ in the layer panel.
+
+No new data is needed: for a map series the index geometry *is* the neatline rather than the extent of the scan. And because a neatline follows grid lines, in the sheet's own grid it is an axis-aligned rectangle — so clipping is a rectangular pixel window rather than a polygon operation. The plugin writes a small `.vrt` pointing at the same `/vsicurl/` COG with that window set, so QGIS streams it exactly as before: nothing is downloaded, warped or written to disk beyond a few hundred bytes of XML.
+
+If a sheet has no neatline in the index, or its COG declares a CRS that does not match, it loads whole rather than failing.
 
 ### Map Interaction
 - **Point query** — click anywhere on the map to find intersecting imagery sheets

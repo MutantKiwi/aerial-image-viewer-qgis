@@ -351,6 +351,22 @@ class ImageryPanel(QDockWidget):
         act_load.triggered.connect(lambda: self._load_cog(feat))
         menu.addAction(act_load)
 
+        # ── Load clipped to the neatline ──────────────────────────────────────
+        # Only for a sheet whose index entry carries one; aerial imagery has
+        # no neatline and nothing to trim.
+        if feat.get('neatline_wkt') and feat.get('series_title'):
+            act_clip = QAction(
+                QgsApplication.getThemeIcon('mActionAddRasterLayer.svg'),
+                'Load on Map (margins clipped)',
+                menu,
+            )
+            act_clip.setToolTip(
+                'Crop the sheet to its printed neatline, so a run of sheets '
+                'butts together with no margins between them.'
+            )
+            act_clip.triggered.connect(lambda: self._load_cog(feat, clip=True))
+            menu.addAction(act_clip)
+
         # ── Download COG ──────────────────────────────────────────────────────
         if url:
             act_dl = QAction(
@@ -374,10 +390,11 @@ class ImageryPanel(QDockWidget):
 
         menu.exec(self._list.viewport().mapToGlobal(pos))
 
-    def _load_cog(self, feat: dict):
+    def _load_cog(self, feat: dict, clip: bool = False):
         """Load COG onto the map with progress feedback."""
         title = feat.get('title', 'imagery')
-        self._lbl_status.setText(f'Opening {title}…')
+        self._lbl_status.setText(
+            f'Opening {title}…' + (' (clipping margins)' if clip else ''))
         self._cog_progress.setValue(0)
         self._cog_progress.setFormat('Connecting… %p%')
         self._cog_progress.show()
@@ -390,7 +407,7 @@ class ImageryPanel(QDockWidget):
         self._cog_progress.setFormat('Reading COG header… %p%')
         QApplication.processEvents()
 
-        layer = load_cog(feat, self.iface)
+        layer = load_cog(feat, self.iface, clip=clip)
 
         self._cog_progress.setValue(80)
         self._cog_progress.setFormat('Adding to map… %p%')

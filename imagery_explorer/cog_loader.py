@@ -32,6 +32,7 @@ from qgis.core import (
 )
 
 from .settings import Settings
+from .neatline import clipped_vrt
 
 
 _GDAL_ENV = {
@@ -47,10 +48,14 @@ _GDAL_ENV = {
 _LOG_TAG = 'mutant.kiwi Topographic and Aerial Imagery Explorer'
 
 
-def load_cog(props: dict, iface=None) -> Optional[QgsRasterLayer]:
+def load_cog(props: dict, iface=None, clip: bool = False) -> Optional[QgsRasterLayer]:
     """
     Load a COG from props['asset_url_image'] into QGIS with minimal
     network overhead. Returns the QgsRasterLayer or None on failure.
+
+    clip=True crops a map sheet to its printed neatline, dropping the
+    margins so a run of sheets butts together. Ignored when the index has
+    no neatline for the sheet, which is the case for aerial imagery.
     """
     for k, v in _GDAL_ENV.items():
         os.environ.setdefault(k, v)
@@ -65,6 +70,16 @@ def load_cog(props: dict, iface=None) -> Optional[QgsRasterLayer]:
 
     legend_name  = f'{title} [{asset_id}]' if asset_id else title
     vsicurl_path = '/vsicurl/' + url
+
+    # Clip to the neatline if asked for and the index knows where it is.
+    # A VRT points at the same /vsicurl/ COG, so this still streams; it just
+    # starts a few hundred pixels in. Falls back to the whole sheet rather
+    # than failing, so a sheet is never silently missing.
+    if clip and props.get('neatline_wkt'):
+        vrt = clipped_vrt(url, props.get('neatline_wkt'), asset_id)
+        if vrt:
+            vsicurl_path = vrt
+            legend_name += ' ✂'
 
     layer = QgsRasterLayer(vsicurl_path, legend_name, 'gdal')
 

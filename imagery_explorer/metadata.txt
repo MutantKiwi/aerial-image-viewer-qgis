@@ -3,7 +3,7 @@ name=mutant.kiwi Topographic and Aerial Imagery Explorer
 qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 description=Explore 627,577 New Zealand historical map sheets and aerial imagery. Click the map to query intersecting sheets and load COGs directly.
-version=1.3.0
+version=1.4.0
 author=mutant.kiwi
 email=hello@mutant.kiwi
 about=A point-and-click explorer for New Zealand map sheets and aerial imagery served from imagery.mutant.kiwi. Choose a dataset, click anywhere on the map to find every sheet covering that location, then right-click any result to stream the Cloud-Optimised GeoTIFF directly into QGIS. Topographic Maps covers 5,849 historic NZMS topographic and cadastral sheets across 58 series, hosted on Source.coop; sheets are held in the grid they were drawn on (NZ Map Grid or the North and South Island yard grids) and QGIS reprojects them on the fly. Aerial Imagery covers RGB, near-infrared (auto CIR false-colour) and satellite imagery from the LINZ / nz-imagery S3 archive.
@@ -16,7 +16,8 @@ experimental=False
 deprecated=False
 hasProcessingProvider=False
 tags=new zealand,aerial,imagery,topographic,historical maps,nzms,cog,linz,nztm,stac,remote sensing,nir,infrared
-changelog=1.3.0 - Add Basemap now offers the same web services as the web viewer: NZ Topo Gridless, NZ Topo Lite, NZ Aerial Imagery and LINZ Hillshade, plus the five historic mapspast.org.nz layers (NZMS 260 1999 and 1989, NZMS 1 1979, 1969 and 1959). Renamed to mutant.kiwi Topographic and Aerial Imagery Explorer.
+changelog=1.4.0 - New: right-click a map sheet and choose "Load on Map (margins clipped)" to crop it to its printed neatline, so a run of sheets butts together. Streams as before via a VRT - nothing is downloaded or warped.
+    1.3.0 - Add Basemap now offers the same web services as the web viewer: NZ Topo Gridless, NZ Topo Lite, NZ Aerial Imagery and LINZ Hillshade, plus the five historic mapspast.org.nz layers (NZMS 260 1999 and 1989, NZMS 1 1979, 1969 and 1959). Renamed to mutant.kiwi Topographic and Aerial Imagery Explorer.
     1.2.0 - The plugin now has its own menu on the menu bar, after Help, instead of a submenu. New Add Basemap menu adds LINZ Topographic, Aerial Imagery and Hillshade as WMTS layers in NZTM2000Quad, pinned to the bottom of the layer tree. LINZ Basemaps API key configurable in Settings.
     1.1.1 - Fixed: the plugin registered under the Web menu, so no menu entry appeared though the toolbar button worked. It is now under Plugins. Renamed to mutant.kiwi Topographic and Aerial Imagery Explorer throughout.
     1.1.0 - Added the Topographic Maps dataset: 5,849 historic NZMS map sheets across 58 series. New dataset selector in the panel, remembered between sessions. Results group by map series and sort numerically by series and sheet. Loaded sheets group under their series in the layer panel.

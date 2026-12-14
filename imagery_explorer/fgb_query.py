@@ -140,6 +140,14 @@ def query_imagery(
             continue
 
         props = _feature_to_dict(feature)
+        # For a map sheet the index geometry IS the neatline — the printed
+        # border the map proper ends at, not the extent of the scan. Carried
+        # through so a sheet can be loaded with its margins clipped off
+        # without going back to the index for it.
+        try:
+            props['neatline_wkt'] = geom.ExportToWkt()
+        except Exception:
+            pass
         features.append(props)
 
         if len(features) >= max_results:
