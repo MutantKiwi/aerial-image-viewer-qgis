@@ -21,17 +21,20 @@ class QueryWorker(QObject):
     finished = pyqtSignal(list)
     error    = pyqtSignal(str)
 
-    def __init__(self, nztm_x: float, nztm_y: float, max_results: int = 50):
+    def __init__(self, nztm_x: float, nztm_y: float, max_results: int = 50,
+                 dataset: str = 'imagery'):
         super().__init__()
         self.nztm_x      = nztm_x
         self.nztm_y      = nztm_y
         self.max_results = max_results
+        self.dataset     = dataset
 
     def run(self):
         """Execute the query. Called by the thread's started signal."""
         try:
             from .fgb_query import query_imagery
-            results = query_imagery(self.nztm_x, self.nztm_y, self.max_results)
+            results = query_imagery(self.nztm_x, self.nztm_y, self.max_results,
+                                    dataset=self.dataset)
             self.finished.emit(results)
         except Exception as e:
             self.error.emit(str(e))
@@ -52,9 +55,10 @@ class QueryThread(QThread):
     finished = pyqtSignal(list)
     error    = pyqtSignal(str)
 
-    def __init__(self, nztm_x: float, nztm_y: float, max_results: int = 50, parent=None):
+    def __init__(self, nztm_x: float, nztm_y: float, max_results: int = 50,
+                 dataset: str = 'imagery', parent=None):
         super().__init__(parent)
-        self._worker = QueryWorker(nztm_x, nztm_y, max_results)
+        self._worker = QueryWorker(nztm_x, nztm_y, max_results, dataset)
         self._worker.moveToThread(self)
         self.started.connect(self._worker.run)
         self._worker.finished.connect(self.finished)

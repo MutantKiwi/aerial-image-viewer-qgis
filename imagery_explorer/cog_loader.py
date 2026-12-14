@@ -100,7 +100,12 @@ def load_cog(props: dict, iface=None) -> Optional[QgsRasterLayer]:
 
     settings = Settings()
     if settings.group_by_series:
-        _add_to_series_group(layer, title)
+        # For aerial imagery the title IS the survey, so it names the group.
+        # A map sheet's title is the sheet ("N10 Kaitaia (1977)"), which would
+        # put every sheet in a group of its own — the series is the grouping
+        # the layer panel wants there.
+        group_name = (props.get('series_title') or '').strip() or title
+        _add_to_series_group(layer, group_name)
     else:
         QgsProject.instance().addMapLayer(layer)
 

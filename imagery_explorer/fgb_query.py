@@ -21,16 +21,44 @@ from typing import List, Dict
 from qgis.core import QgsMessageLog, Qgis
 
 
-MASTER_FGB_URL = 'https://imagery.mutant.kiwi/all_imagery.fgb'
+# ── Datasets ─────────────────────────────────────────────────────────────────
+# Each is a FlatGeobuf index in EPSG:2193 sharing one schema, so the same
+# query serves all of them; only the URL differs.
+#
+#   imagery    LINZ aerial and near-infrared orthophotography
+#   topo       5,849 historic NZMS topographic and cadastral map sheets
+#              across 58 series, scanned and served as COGs from Source.coop
+DATASETS = {
+    'imagery': {
+        'label': 'Aerial Imagery',
+        'url':   'https://imagery.mutant.kiwi/all_imagery.fgb',
+        'noun':  'imagery',
+    },
+    'topo': {
+        'label': 'Topographic Maps',
+        'url':   'https://imagery.mutant.kiwi/all_topographic.fgb',
+        'noun':  'topographic maps',
+    },
+}
+DEFAULT_DATASET = 'imagery'
+
+# Retained for callers that predate the dataset selector.
+MASTER_FGB_URL = DATASETS[DEFAULT_DATASET]['url']
 VSICURL_URL    = '/vsicurl/' + MASTER_FGB_URL
 CLICK_PAD_M    = 100   # Bounding box padding in NZTM metres
 _LOG_TAG       = 'mutant.kiwi Aerial Imagery Explorer'
+
+
+def dataset_url(dataset: str) -> str:
+    """FGB URL for a dataset key, falling back to the default."""
+    return DATASETS.get(dataset, DATASETS[DEFAULT_DATASET])['url']
 
 
 def query_imagery(
     nztm_x: float,
     nztm_y: float,
     max_results: int = 50,
+    dataset: str = DEFAULT_DATASET,
 ) -> List[Dict]:
     """
     Spatial query: find all imagery sheets containing (nztm_x, nztm_y).
@@ -58,18 +86,21 @@ def query_imagery(
 
     _configure_gdal_http()
 
+    fgb_url  = dataset_url(dataset)
+    vsicurl  = '/vsicurl/' + fgb_url
+
     QgsMessageLog.logMessage(
-        f'Opening FGB: {VSICURL_URL}', _LOG_TAG, Qgis.MessageLevel.Info
+        f'Opening FGB: {vsicurl}', _LOG_TAG, Qgis.MessageLevel.Info
     )
 
     # ── Open dataset — keep ds alive for the entire function ─────────────────
     # Do NOT set ds = None until all feature reading is complete.
     # The layer object is a borrowed reference into ds; releasing ds
     # invalidates it immediately (GDAL SWIG object lifetime rule).
-    ds = ogr.Open(VSICURL_URL)
+    ds = ogr.Open(vsicurl)
     if ds is None:
         raise RuntimeError(
-            f'Could not open FGB at {MASTER_FGB_URL}\n'
+            f'Could not open FGB at {fgb_url}\n'
             'Check your internet connection and that imagery.mutant.kiwi is reachable.\n'
             'Also check QGIS Log Messages → General for GDAL network errors.'
         )
@@ -127,8 +158,43 @@ def query_imagery(
         _LOG_TAG, Qgis.MessageLevel.Info,
     )
 
-    features.sort(key=lambda f: _year_sort_key(f.get('year', '')), reverse=True)
+    return sort_features(features)
+
+
+def sort_features(features: List[Dict]) -> List[Dict]:
+    """Order results for display.
+
+    Map sheets go by series, then sheet, then newest printing first. Both the
+    series index and the sheet index are numbered, so they sort on their
+    digits — plain text order files NZMS 159 ahead of NZMS 18, and sheet N10
+    ahead of N2. Aerial imagery has neither, and stays newest-first.
+    """
+    if any(f.get('series_title') for f in features):
+        features.sort(key=lambda f: (
+            natural_key(f.get('region') or ''),
+            natural_key(f.get('sheet') or ''),
+            -int(_year_sort_key(f.get('year', ''))),
+        ))
+    else:
+        features.sort(key=lambda f: _year_sort_key(f.get('year', '')), reverse=True)
     return features
+
+
+def natural_key(value: str):
+    """Sort key where digit runs compare as numbers.
+
+    NZMS 2 before NZMS 18, sheet N2 before N10, and a suffixed series after
+    its bare number (159 then 159A). Returns a list of (is_number, number,
+    text) tuples so the comparison never mixes int and str.
+    """
+    parts = re.findall(r'\d+|\D+', str(value or '').lower())
+    key = []
+    for p in parts:
+        if p.isdigit():
+            key.append((1, int(p), ''))
+        else:
+            key.append((0, 0, p))
+    return key
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

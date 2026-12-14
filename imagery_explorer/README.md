@@ -1,8 +1,8 @@
-# Aerial Imagery Explorer — QGIS Plugin
+# mutant.kiwi Topographic & Aerial Imagery Explorer — QGIS Plugin
 
 > **[https://github.com/MutantKiwi/aerial-image-viewer](https://github.com/MutantKiwi/aerial-image-viewer)**
 
-A QGIS plugin for exploring **621,728 New Zealand aerial and near-infrared imagery sheets** spanning 1940 to 2025. Click anywhere on the map to find all imagery covering that location, then load any sheet as a Cloud-Optimised GeoTIFF directly into QGIS — no downloads, no preprocessing.
+A QGIS plugin for exploring **627,577 New Zealand map sheets** — 5,849 historic NZMS topographic and cadastral sheets, and 621,728 aerial and near-infrared imagery sheets spanning 1940 to 2025. Click anywhere on the map to find everything covering that location, then load any sheet as a Cloud-Optimised GeoTIFF directly into QGIS — no downloads, no preprocessing.
 
 Companion to the browser-based viewer at **[imagery.mutant.kiwi](https://imagery.mutant.kiwi/)**.
 
@@ -12,12 +12,26 @@ Companion to the browser-based viewer at **[imagery.mutant.kiwi](https://imagery
 
 1. **Install** — Plugins → Manage and Install Plugins → Install from ZIP → select `imagery_explorer.zip`
 2. **Activate** — click the **Aerial Imagery Explorer** toolbar button (or press `Ctrl+Shift+I`)
-3. **Click the map** — results panel shows all imagery sheets at that location, grouped by region
-4. **Right-click any result** → **Load on Map** to stream the COG into QGIS
+3. **Pick a dataset** — Topographic Maps or Aerial Imagery
+4. **Click the map** — the results panel shows every sheet at that location, grouped by series or region
+5. **Right-click any result** → **Load on Map** to stream the COG into QGIS
 
 ---
 
 ## Features
+
+### Datasets
+
+A selector at the top of the panel chooses which archive a map click searches. The choice is remembered between sessions.
+
+| Dataset | What it covers |
+| --- | --- |
+| **Aerial Imagery** | LINZ aerial, near-infrared and satellite imagery, 1940 to 2025 |
+| **Topographic Maps** | 5,849 historic NZMS topographic and cadastral map sheets across 58 series, hosted on Source.coop |
+
+Map sheets are held in the grid they were drawn on — NZ Map Grid, or the North and South Island yard grids — rather than NZTM. GDAL reads each COG's own projection, so QGIS reprojects them on the fly and no extra configuration is needed.
+
+With **Topographic Maps** selected, results are grouped by map series and ordered numerically, by series and then by sheet, with each sheet's printings newest first. Loaded sheets are grouped under their series in the layer panel.
 
 ### Map Interaction
 - **Point query** — click anywhere on the map to find intersecting imagery sheets
@@ -26,7 +40,7 @@ Companion to the browser-based viewer at **[imagery.mutant.kiwi](https://imagery
 - **Crosshair cursor** — activates when the imagery tool is selected
 
 ### Results Panel
-- **621,728 sheets** — full national coverage from 1940 to 2025
+- **627,577 sheets** — full national coverage: map series from the 1930s, imagery from 1940 to 2025
 - **Grouped by region** — results organised as `REGION AERIAL IMAGERY` sections, satellite imagery last
 - **Sorted newest first** — most recent surveys appear at the top of each group
 - **NIR highlight** — near-infrared items shown in pink to distinguish from standard aerial

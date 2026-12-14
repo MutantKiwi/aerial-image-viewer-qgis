@@ -24,6 +24,9 @@ class Settings:
         'auto_zoom':        True,
         'show_footprint':   True,
         'group_by_series':  True,
+        # Which index a map click searches. Left on imagery so an existing
+        # install keeps behaving as it did; the selector is in the panel.
+        'dataset':          'imagery',
     }
 
     def __init__(self):
@@ -61,6 +64,15 @@ class Settings:
     @group_by_series.setter
     def group_by_series(self, value: bool) -> None:
         self._set('group_by_series', bool(value))
+
+    @property
+    def dataset(self) -> str:
+        """Key into fgb_query.DATASETS — which index a map click searches."""
+        return str(self._get('dataset'))
+
+    @dataset.setter
+    def dataset(self, value: str) -> None:
+        self._set('dataset', str(value))
 
     def _key(self, name: str) -> str:
         return f'{_NS}/{name}'

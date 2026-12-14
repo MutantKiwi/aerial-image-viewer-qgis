@@ -15,7 +15,7 @@ from qgis.PyQt.QtWidgets import (
     QDockWidget, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QListWidget, QListWidgetItem, QProgressBar,
     QToolButton, QAbstractItemView, QSizePolicy, QMenu, QAction,
-    QApplication,
+    QApplication, QComboBox,
 )
 from qgis.PyQt.QtCore import Qt, pyqtSlot, QPoint, QUrl
 from qgis.PyQt.QtGui import QColor, QFont, QBrush, QDesktopServices
@@ -35,6 +35,7 @@ from qgis.gui import QgsRubberBand
 
 from .query_thread import QueryThread
 from .cog_loader import load_cog
+from .fgb_query import DATASETS, DEFAULT_DATASET, natural_key
 from .settings import Settings
 
 
@@ -64,6 +65,27 @@ class ImageryPanel(QDockWidget):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(6, 6, 6, 6)
         layout.setSpacing(4)
+
+        # ── Dataset selector ──────────────────────────────────────────────────
+        # Each dataset is a separate FlatGeobuf index sharing one schema, so
+        # the choice only changes which one a map click searches.
+        ds_row = QHBoxLayout()
+        ds_row.setContentsMargins(0, 0, 0, 0)
+        ds_row.addWidget(QLabel('Dataset:'))
+        self._cmb_dataset = QComboBox()
+        for key, meta in DATASETS.items():
+            self._cmb_dataset.addItem(meta['label'], key)
+        current = self._settings.dataset
+        idx = self._cmb_dataset.findData(current)
+        self._cmb_dataset.setCurrentIndex(idx if idx >= 0 else 0)
+        self._cmb_dataset.setToolTip(
+            'Which archive a map click searches.\n'
+            'Aerial Imagery — LINZ orthophotography and near-infrared.\n'
+            'Topographic Maps — historic NZMS map sheets.'
+        )
+        self._cmb_dataset.currentIndexChanged.connect(self._on_dataset_changed)
+        ds_row.addWidget(self._cmb_dataset, 1)
+        layout.addLayout(ds_row)
 
         # ── Header row ────────────────────────────────────────────────────────
         hdr = QHBoxLayout()
@@ -126,6 +148,21 @@ class ImageryPanel(QDockWidget):
         self.setWidget(root)
         self.setMinimumWidth(280)
 
+    # ── Dataset ───────────────────────────────────────────────────────────────
+
+    def _current_dataset(self) -> str:
+        key = self._cmb_dataset.currentData()
+        return key if key in DATASETS else DEFAULT_DATASET
+
+    def _on_dataset_changed(self):
+        """Remember the choice and clear results, which belong to the old one."""
+        key = self._current_dataset()
+        self._settings.dataset = key
+        self._clear_results()
+        self._lbl_count.setText(
+            'Click the map to find ' + DATASETS[key]['noun']
+        )
+
     # ── Map click entry point ─────────────────────────────────────────────────
 
     @pyqtSlot(QgsPointXY)
@@ -150,6 +187,7 @@ class ImageryPanel(QDockWidget):
         self._thread = QueryThread(
             nztm_point.x(), nztm_point.y(),
             max_results=settings.max_results,
+            dataset=self._current_dataset(),
         )
         self._thread.finished.connect(self._on_results)
         self._thread.error.connect(self._on_error)
@@ -163,8 +201,9 @@ class ImageryPanel(QDockWidget):
         self._results = features
         count = len(features)
         if count == 0:
+            noun = DATASETS[self._current_dataset()]['noun']
             self._lbl_count.setText('No results')
-            self._lbl_status.setText('No imagery found at this location.')
+            self._lbl_status.setText(f'No {noun} found at this location.')
             return
         self._lbl_count.setText(f'{count} sheet{"s" if count != 1 else ""} found')
         self._lbl_status.setText('Right-click a result to load or download.')
@@ -185,22 +224,29 @@ class ImageryPanel(QDockWidget):
         self._list.clear()
 
         groups = defaultdict(list)
+        labels = {}
         for feat in features:
             region = (feat.get('region') or 'new-zealand').lower().strip()
             title  = (feat.get('title') or '').lower()
             is_sat = region == 'new-zealand' and 'satellite' in title
             key    = '__sat__' if is_sat else region
             groups[key].append(feat)
+            if feat.get('series_title'):
+                # A map series names itself, including its scale, which is
+                # more use as a heading than the series index alone.
+                labels[key] = str(feat['series_title']).upper()
 
         def _sort_key(k):
-            return 'zzz' if k == '__sat__' else k
+            # Satellite last; otherwise numerically, because the series are
+            # numbered and plain text order puts NZMS 159 ahead of NZMS 18.
+            return ([(2, 0, '')], ) if k == '__sat__' else (natural_key(k), )
 
         for key in sorted(groups, key=_sort_key):
             group_items = groups[key]
             label = (
                 'NEW ZEALAND SATELLITE IMAGERY'
                 if key == '__sat__'
-                else key.replace('-', ' ').upper() + ' AERIAL IMAGERY'
+                else labels.get(key, key.replace('-', ' ').upper() + ' AERIAL IMAGERY')
             )
 
             # Group header (not selectable, styled like a QGIS section header)
@@ -224,14 +270,25 @@ class ImageryPanel(QDockWidget):
                 url       = feat.get('asset_url_image') or ''
 
                 row = QListWidgetItem(title_str)
-                row.setToolTip(
-                    f'Title:    {title_str}\n'
-                    f'Year:     {year}\n'
-                    f'Asset ID: {asset_id}\n'
-                    f'URL:      {url}\n\n'
-                    f'Single-click: highlight footprint\n'
-                    f'Right-click:  load on map or download'
-                )
+                lines = [f'Title:    {title_str}']
+                if feat.get('series_title'):
+                    lines.append(f'Series:   {feat.get("series_title")}')
+                if feat.get('sheet'):
+                    sheet_line = str(feat.get('sheet'))
+                    if feat.get('sheet_name'):
+                        sheet_line += f' {feat.get("sheet_name")}'
+                    lines.append(f'Sheet:    {sheet_line}')
+                if feat.get('scale'):
+                    lines.append(f'Scale:    {feat.get("scale")}')
+                lines += [
+                    f'Year:     {year}',
+                    f'Asset ID: {asset_id}',
+                    f'URL:      {url}',
+                    '',
+                    'Single-click: highlight footprint',
+                    'Right-click:  load on map or download',
+                ]
+                row.setToolTip('\n'.join(lines))
                 row.setData(Qt.ItemDataRole.UserRole, feat)
 
                 if is_nir:
