@@ -27,6 +27,10 @@ class Settings:
         # Which index a map click searches. Left on imagery so an existing
         # install keeps behaving as it did; the selector is in the panel.
         'dataset':          'imagery',
+        # LINZ Basemaps API key used by the Add Basemap menu. This is the
+        # same public key imagery.mutant.kiwi serves its basemaps with;
+        # users with their own key can put it in Settings.
+        'linz_api_key':     'd01KKYTMZXMFTE56FS0SE8BYXNT',
     }
 
     def __init__(self):
@@ -64,6 +68,15 @@ class Settings:
     @group_by_series.setter
     def group_by_series(self, value: bool) -> None:
         self._set('group_by_series', bool(value))
+
+    @property
+    def linz_api_key(self) -> str:
+        """LINZ Basemaps API key, from basemaps.linz.govt.nz."""
+        return str(self._get('linz_api_key')).strip()
+
+    @linz_api_key.setter
+    def linz_api_key(self, value: str) -> None:
+        self._set('linz_api_key', str(value).strip())
 
     @property
     def dataset(self) -> str:

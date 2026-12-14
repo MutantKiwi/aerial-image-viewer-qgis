@@ -1,7 +1,7 @@
 # mutant.kiwi Topographic & Aerial Imagery Explorer — QGIS Plugin
 
 ![QGIS](https://img.shields.io/badge/QGIS-3.16%2B-brightgreen)
-![Version](https://img.shields.io/badge/version-1.1.1-blue)
+![Version](https://img.shields.io/badge/version-1.2.0-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-orange)
 
 
@@ -16,7 +16,7 @@ Companion to the browser-based viewer at **[imagery.mutant.kiwi](https://imagery
 ## Quick Start
 
 1. **Install** — Plugins → Manage and Install Plugins → Install from ZIP → select `imagery_explorer.zip`
-2. **Activate** — click the **mutant.kiwi Imagery Explorer** toolbar button (or press `Ctrl+Shift+I`)
+2. **Activate** — the **mutant.kiwi Topographic & Aerial Imagery Explorer** menu (after Help) or the toolbar button, or press `Ctrl+Shift+I`
 3. **Pick a dataset** — Topographic Maps or Aerial Imagery
 4. **Click the map** — the results panel shows every sheet at that location, grouped by series or region
 5. **Double-click any result** to stream the COG directly into QGIS
@@ -37,6 +37,20 @@ A selector at the top of the panel chooses which archive a map click searches. T
 Map sheets are held in the grid they were drawn on — NZ Map Grid, or the North and South Island yard grids — rather than NZTM. GDAL reads each COG's own projection, so QGIS reprojects them on the fly and no extra configuration is needed.
 
 With **Topographic Maps** selected, results are grouped by map series and ordered numerically, by series and then by sheet, with each sheet's printings newest first. Loaded sheets are grouped under their series in the layer panel.
+
+### Basemaps
+
+**Add Basemap** on the plugin menu adds a LINZ Basemaps layer to the current project:
+
+| Entry | LINZ Basemaps layer |
+| --- | --- |
+| LINZ Topographic | `topo-raster` |
+| LINZ Aerial Imagery | `aerial` |
+| LINZ Hillshade | `hillshade-igor` |
+
+They are added as WMTS in **NZTM2000Quad**, so a basemap shares the map sheets' projection and QGIS does no reprojection to draw it. All three go into a `LINZ Basemaps` group pinned to the bottom of the layer tree, so sheets loaded afterwards still draw on top.
+
+The API key defaults to the public key imagery.mutant.kiwi uses; set your own under **Settings → Basemaps** if you have one from [basemaps.linz.govt.nz](https://basemaps.linz.govt.nz).
 
 ### Map Interaction
 - **Point query** — click anywhere on the map to find intersecting imagery sheets

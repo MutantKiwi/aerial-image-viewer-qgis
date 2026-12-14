@@ -5,7 +5,7 @@ mutant.kiwi Topographic & Aerial Imagery Explorer — Settings dialog.
 
 from qgis.PyQt.QtWidgets import (
     QDialog, QVBoxLayout, QFormLayout,
-    QSpinBox, QCheckBox, QDialogButtonBox, QGroupBox,
+    QSpinBox, QCheckBox, QDialogButtonBox, QGroupBox, QLineEdit,
 )
 
 from .settings import Settings
@@ -64,6 +64,18 @@ class SettingsDialog(QDialog):
 
         layout.addWidget(grp_layers)
 
+        # ── Basemaps ──────────────────────────────────────────────────────────
+        grp_base = QGroupBox('Basemaps')
+        form_base = QFormLayout(grp_base)
+        self._edit_key = QLineEdit()
+        self._edit_key.setToolTip(
+            'API key used by the Add Basemap menu.\n'
+            'The default is the public key imagery.mutant.kiwi uses.\n'
+            'Get your own at https://basemaps.linz.govt.nz'
+        )
+        form_base.addRow('LINZ Basemaps key:', self._edit_key)
+        layout.addWidget(grp_base)
+
         # ── Buttons ───────────────────────────────────────────────────────────
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok |
@@ -79,6 +91,7 @@ class SettingsDialog(QDialog):
         self._chk_zoom.setChecked(s.auto_zoom)
         self._chk_footprint.setChecked(s.show_footprint)
         self._chk_group.setChecked(s.group_by_series)
+        self._edit_key.setText(s.linz_api_key)
 
     def _save_and_accept(self):
         s = self._settings
@@ -86,4 +99,5 @@ class SettingsDialog(QDialog):
         s.auto_zoom       = self._chk_zoom.isChecked()
         s.show_footprint  = self._chk_footprint.isChecked()
         s.group_by_series = self._chk_group.isChecked()
+        s.linz_api_key    = self._edit_key.text()
         self.accept()

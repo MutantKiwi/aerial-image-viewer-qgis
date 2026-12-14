@@ -5,7 +5,7 @@ Handles plugin lifecycle: load, unload, toolbar, dock widget, settings.
 """
 
 import os
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtWidgets import QAction, QMenu
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtCore import Qt
 from qgis.core import QgsApplication
@@ -13,6 +13,8 @@ from qgis.core import QgsApplication
 from .imagery_panel import ImageryPanel
 from .map_tool import ImageryClickTool
 from .settings_dialog import SettingsDialog
+from .basemaps import BASEMAPS, add_basemap
+from .settings import Settings
 
 PLUGIN_NAME = 'mutant.kiwi Topographic & Aerial Imagery Explorer'
 # The leading ampersand is the menu mnemonic QGIS expects, and the string
@@ -31,12 +33,21 @@ class ImageryExplorer:
         self.click_tool = None
         self._prev_tool = None
         self._actions   = []
+        self._menu      = None
         self.plugin_dir = os.path.dirname(__file__)
 
     # ── Plugin lifecycle ──────────────────────────────────────────────────────
 
     def initGui(self):
         """Create all UI elements."""
+
+        # ── Top-level menu ────────────────────────────────────────────────────
+        # Its own entry on the menu bar rather than a submenu of Plugins.
+        # addMenu appends, and Help is the last menu QGIS installs, so this
+        # lands to the right of it.
+        menubar = self.iface.mainWindow().menuBar()
+        self._menu = QMenu(PLUGIN_NAME, menubar)
+        menubar.addMenu(self._menu)
 
         icon_path = os.path.join(self.plugin_dir, 'icons', 'icon.png')
         icon = (
@@ -66,7 +77,26 @@ class ImageryExplorer:
         self.click_tool.setAction(act_toggle)
         self._add_action(act_toggle, toolbar=True, menu=True)
 
+        # ── Add Basemap submenu ───────────────────────────────────────────────
+        # Carried over from the NZTopo50 Downloader: LINZ Basemaps as WMTS in
+        # NZTM2000Quad, so a basemap shares the sheets' projection.
+        self._menu.addSeparator()
+        basemap_icon = QgsApplication.getThemeIcon('mActionAddWmsLayer.svg')
+        sub = self._menu.addMenu(basemap_icon, 'Add Basemap')
+        for label, layer_name, fmt in BASEMAPS:
+            act = QAction(label, self.iface.mainWindow())
+            act.setToolTip(f'Add {label} to the project as a WMTS layer '
+                           f'(NZTM2000Quad)')
+            # Bind the loop variables now; a bare lambda would capture the
+            # last iteration for every entry.
+            act.triggered.connect(
+                lambda _checked=False, l=label, n=layer_name, f=fmt:
+                self._add_basemap(l, n, f))
+            sub.addAction(act)
+            self._actions.append(act)
+
         # ── Settings action ───────────────────────────────────────────────────
+        self._menu.addSeparator()
         settings_icon = QgsApplication.getThemeIcon('mActionOptions.svg')
         act_settings = QAction(settings_icon, 'Settings…', self.iface.mainWindow())
         act_settings.setToolTip('Configure ' + PLUGIN_NAME)
@@ -80,7 +110,14 @@ class ImageryExplorer:
         """Remove all UI elements."""
         for action in self._actions:
             self.iface.removeToolBarIcon(action)
-            self.iface.removePluginMenu(MENU_NAME, action)
+
+        # The menu owns its actions, so dropping it from the bar takes the
+        # whole entry — including the Add Basemap submenu — with it.
+        if self._menu is not None:
+            menubar = self.iface.mainWindow().menuBar()
+            menubar.removeAction(self._menu.menuAction())
+            self._menu.deleteLater()
+            self._menu = None
 
         if self.panel:
             self.iface.removeDockWidget(self.panel)
@@ -107,15 +144,18 @@ class ImageryExplorer:
         dlg = SettingsDialog(self.iface.mainWindow())
         dlg.exec()
 
+    def _add_basemap(self, label: str, layer_name: str, fmt: str) -> None:
+        add_basemap(label, layer_name, Settings().linz_api_key, fmt,
+                    iface=self.iface)
+
     # ── Helpers ───────────────────────────────────────────────────────────────
 
     def _add_action(self, action: QAction, toolbar: bool, menu: bool) -> None:
         if toolbar:
             self.iface.addToolBarIcon(action)
-        if menu:
-            # Plugins ▸, not Web ▸. The Web menu is for web-service plugins,
-            # is not where anyone looks for a raster tool, and QGIS only
-            # builds it when something registers there — which is why no menu
-            # entry showed up at all while the toolbar button worked.
-            self.iface.addPluginToMenu(MENU_NAME, action)
+        if menu and self._menu is not None:
+            # The plugin's own top-level menu, not Plugins ▸ and not Web ▸.
+            # Registering under Web was why no menu entry appeared at all
+            # while the toolbar button worked.
+            self._menu.addAction(action)
         self._actions.append(action)
